@@ -1,4 +1,4 @@
-<x-dynamic-component :component="$getEntryWrapperView()"  class="overflow-auto">
+<x-dynamic-component :component="$getEntryWrapperView()" :entry="$entry"  class="overflow-auto">
 
     
     @if($getState())

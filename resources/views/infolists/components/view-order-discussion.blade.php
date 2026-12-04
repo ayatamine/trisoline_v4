@@ -1,4 +1,5 @@
-<x-dynamic-component :component="$getEntryWrapperView()" >
+<x-dynamic-component :component="$getEntryWrapperView()" :entry="$entry" >
+    @php($discussion = $getRecord()?->discussion)
    
     <div>
         <div id="quota-discussion">
@@ -10,7 +11,7 @@
                 }
                 .dz-flex.dz-justify-between.dz-w-full.dz-mt-2{display: none !important;}
             </style>
-            @if(!$getState())
+            @if(!$discussion)
             <div class="bg-blue-300 text-white w-full p-2 rounded">
                 {{trans('dash.order_discussion_not_yet_started')}}
             </div>
@@ -24,8 +25,8 @@
             <div class="flex flex-col flex-grow w-full min-h-43 bg-white dark:bg-gray-800 shadow-xl rounded-lg overflow-hidden border">
         
                 <div class="flex flex-col flex-grow h-0 p-4 overflow-auto" id="chat-box">
-                    @if($getState()?->messages)
-                    @foreach ($getState()?->messages as $message)
+                    @if($discussion?->messages)
+                    @foreach ($discussion?->messages as $message)
                         @if($message->sender_id ==Auth::id())
                             <div class="flex w-full mt-2 space-x-3 ">
                                 {{-- <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-300"></div> --}}
@@ -78,9 +79,9 @@
                     <form action="">
                         <div class="2xl:flex items-start justify-between gap-3">
                             <div class="2xl:flex-1">
-                                <textarea wire:model="content" class="flex items-center  rounded px-3 text-sm w-full dark:bg-gray-800" type="text" rows="3" required></textarea>
+                                <textarea wire:model="messageContent" class="flex items-center  rounded px-3 text-sm w-full dark:bg-gray-800" type="text" rows="3" required></textarea>
                                 <div>
-                                    @error('content') <span class="error">{{ $message }}</span> @enderror
+                                    @error('messageContent') <span class="error">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                             <div class=" 2xl:flex-1">
@@ -126,12 +127,12 @@
         </div>
         <x-filament-actions::modals />
 
-        @include('infolists.components.discussion-subscription', ['discussion' => $getState()])
+        @include('infolists.components.discussion-subscription', ['discussion' => $discussion])
         <script>
             window.addEventListener('beforeunload', function() {
                 // Send a beacon request to remove the viewer
                 let userId = {{ auth()->id() }};
-                let discussionId = {{ $getState()?->id ?? 'null' }};
+                let discussionId = {{ $discussion?->id ?? 'null' }};
                 if (discussionId) {
                     navigator.sendBeacon('/api/discussions/' + discussionId + '/remove-viewer/' + userId);
                 }

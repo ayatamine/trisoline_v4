@@ -52,7 +52,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Infolists\Contracts\HasInfolists;
-use App\Notifications\RejectedQuotaNotification;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Client\Resources\OrderResource\Pages;
 use App\Filament\Client\Resources\OrderResource\RelationManagers;
@@ -418,106 +417,6 @@ class OrderResource extends Resource
                             ->color('success')
                             ->label(trans('dash.print_order'))
                             ->url(fn(Order $record) =>route('print_pdf',['type'=> 'order','id'=> $record->id])),
-                            Action::make('approve_quota')
-                            // ->icon('check')
-                            ->color('success')
-                            ->label(trans('dash.approve'))
-                            ->requiresConfirmation()
-                            ->hidden(fn(Quota $quota)=>$quota->status !="pending" || $quota->was_added_by_client == true) 
-                            ->closeModalByClickingAway(false)
-                            ->action(function (Quota $quota): void {
-                                try{
-                                    DB::beginTransaction();
-                                    $quota->update([
-                                        'status'=>"processed",
-                                        'processed_at'=>now()
-                                    ]);
-                                    DB::commit();
-                                    $recipients = User::role(['super-admin', 'order_manager'])->get();
-                                    //notify admin 
-                                    $settings = Setting::select('app_name', 'contact_email')->first(); 
-                                    Mail::to($settings->contact_email)->send(new ApprovedQuotationEmail($quota));
-                                    foreach($recipients as $recipient){
-                                        $recipient->notify( new ApprovedQuotaNotification($quota));
-                                        $recipient->notify(
-                                        Notification::make()
-                                                ->title(trans('dash.quota_has_been_approved'))
-                                                ->actions([
-                                                    Action::make('view')
-                                                        ->button()
-                                                        ->url(route('filament.admin.resources.quotas.view',['record'=>$quota->id])),
-                                                ])
-                                                ->toDatabase()
-                                        );
-                                    }
-                                        Notification::make()
-                                                ->title(trans('dash.discussion_is_now_open'))
-                                                ->color('success')
-                                                ->send();
-                                    
-                                }
-                                catch(Exception $ex)
-                                {
-                                    DB::rollBack();
-                                    Notification::make()
-                                            ->title(trans('dash.error'))
-                                            ->color('danger')
-                                            ->send();
-                                }
-                            }),
-                            Action::make('reject_quotas')
-                            ->color('danger')
-                            ->label(trans('dash.reject'))
-                            ->requiresConfirmation()
-                            ->hidden(fn(Quota $quota)=>$quota->status !="pending" || $quota->was_added_by_client == true) 
-                            ->schema(
-                                [
-                                    Textarea::make('rejection_note')
-                                                            ->label(trans('dash.rejection_note'))
-                                                            ->maxLength(5124)
-                                                            ->required(),
-                                ]
-                            )
-                            ->action(function (array $data, array $arguments,Quota $quota): void {
-                                try{
-                                    DB::beginTransaction();
-                                    $quota->update([
-                                        'status'=>"rejected",
-                                        'rejection_note'=>$data['rejection_note'],
-                                        'rejected_at'=>now()
-                                    ]);
-                                    
-                                    DB::commit();
-                                    $recipients = User::role(['super-admin', 'order_manager'])->get();
-
-                                    foreach($recipients as $recipient){
-                                        $recipient->notify( new RejectedQuotaNotification($quota));
-                                        $recipient->notify(
-                                            Notification::make()
-                                                ->title(trans('dash.quota_has_been_rejected'))
-                                                ->actions([
-                                                    Action::make('view')
-                                                        ->button()
-                                                        ->url(route('filament.admin.resources.quotas.view',['record'=>$quota->id])),
-                                                ])
-                                                ->toDatabase()
-                                        );
-                                    }
-                                    Notification::make()
-                                    ->title(trans('dash.quota_has_been_rejected'))
-                                    ->color('success')
-                                    ->send();
-                                }
-                                catch(Exception $ex)
-                                {
-                                    DB::rollBack();
-                                    Notification::make()
-                                            ->title(trans('dash.error'))
-                                            ->color('danger')
-                                            ->send();
-                                }
-                            })
-                            ->closeModalByClickingAway(false)
 
                         ])
                         // ->columns(2)
@@ -539,7 +438,7 @@ class OrderResource extends Resource
                                 // ->weight(FontWeight::Bold),
                                 // TextEntry::make('created_at')->label(trans('dash.created_at'))->date()->weight(FontWeight::Bold),
                                 
-                                ViewEntry::make('record_details')->view('infolists.components.view-order-details'),
+                                ViewEntry::make('record_details')->hiddenLabel()->view('infolists.components.view-order-details'),
                                 // ViewEntry::make('containers')->label(trans('dash.containers_count'))->view('infolists.components.containers-count'),
                         ]),
                     // \Filament\Infolists\Components\Section::make(trans('dash.payment_info'))

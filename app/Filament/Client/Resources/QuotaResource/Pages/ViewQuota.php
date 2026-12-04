@@ -31,7 +31,7 @@ class ViewQuota extends ViewRecord
     protected string $view = 'filament.resources.quota.pages.view-quota';
 
     #[Validate('required|string|min:5')] 
-    public $content = '';
+    public $messageContent = '';
  
     public $attachments = [];
  
@@ -39,7 +39,7 @@ class ViewQuota extends ViewRecord
     {
       try{
             $this->validate([ 
-                'content' => 'required|min:3|string',
+                'messageContent' => 'required|min:3|string',
                 'attachments' => 'sometimes|nullable|array',
                 'attachments.*' => 'max:2048',
             ]);
@@ -85,7 +85,7 @@ class ViewQuota extends ViewRecord
             $message = new Message;
             $message->discussion_id = $discussion->id;
             $message->sender_id = auth()->user()->id;
-            $message->content = $this->content;
+            $message->content = $this->messageContent;
             $message->attachments = $attachments_names;
             $message->save();
             DB::commit();
@@ -117,7 +117,7 @@ class ViewQuota extends ViewRecord
             }
 
           
-            $this->reset(['content', 'attachments']);
+            $this->reset(['messageContent', 'attachments']);
             $this->resetFilePond('attachments');
       }
       catch(Exception $ex)

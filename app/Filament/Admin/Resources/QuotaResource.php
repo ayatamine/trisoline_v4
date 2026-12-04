@@ -693,7 +693,7 @@ public static function form(Schema $schema): Schema
                         // ->columns(2)
                         ->id('main-section')
                         ->schema([
-                            ViewEntry::make('record_details')->view('infolists.components.view-quotas-details'),
+                            ViewEntry::make('record_details')->hiddenLabel()->view('infolists.components.view-quotas-details'),
                         ]),
                     Section::make(trans('dash.products_info'))
                         ->id('products_info-section')

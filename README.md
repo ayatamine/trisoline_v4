@@ -20,7 +20,7 @@ Use PHP 8.4 with Composer 2, Node.js 22 or 24 with npm, and MariaDB 10.11. Enabl
    php artisan serve --host=127.0.0.1 --port=3000
    ```
 
-4. Open `/` for the public site, `/admin/login` for employees and `/client/login` for clients. Seeded settings provide site defaults. The seed does not create users. Register a development client and use the log mailer to retrieve a verification link. For a development employee, create a verified user with `is_admin=true` and assign the relevant existing permission names through Spatie Permission. For example, an Orders moderator needs the `view_any_order` permission and a client assigned through `clients.moderated_by`.
+4. Open `/` for the public site, `/admin/login` for employees and `/client/login` for clients. Seeding adds site defaults and the USD currency if they are absent. The seed does not create users. Register a development client and use the log mailer to retrieve a verification link. For a development employee, create a verified user with `is_admin=true` and assign the relevant existing permission names through Spatie Permission. For example, an Orders moderator needs the `view_any_order` permission and a client assigned through `clients.moderated_by`.
 
    ```sh
    php -d memory_limit=512M artisan tinker

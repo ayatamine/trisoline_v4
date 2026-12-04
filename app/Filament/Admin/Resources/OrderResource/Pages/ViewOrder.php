@@ -33,7 +33,7 @@ class ViewOrder extends ViewRecord
     protected static string $resource = OrderResource::class;
   
     #[Validate('required|string|min:5')] 
-    public $content = '';
+    public $messageContent = '';
  
     public $attachments = [];
 
@@ -198,7 +198,7 @@ class ViewOrder extends ViewRecord
     {
       try{
             $this->validate([ 
-                'content' => 'required|string|min:3',
+                'messageContent' => 'required|string|min:3',
                 'attachments' => 'sometimes|nullable|array',
                 'attachments.*' => 'max:2048',
             ]);
@@ -242,7 +242,7 @@ class ViewOrder extends ViewRecord
             $message = new Message;
             $message->discussion_id = $discussion->id;
             $message->sender_id = auth()->user()->id;
-            $message->content = $this->content;
+            $message->content = $this->messageContent;
             $message->receiver_id = $this->record?->client?->user_id;
             $message->attachments = $attachments_names;
             $message->save();
@@ -266,7 +266,7 @@ class ViewOrder extends ViewRecord
                         ->toDatabase()
                 );
             }
-            $this->reset(['content', 'attachments']);
+            $this->reset(['messageContent', 'attachments']);
             $this->resetFilePond('attachments');
       }
       catch(Exception $ex)

@@ -503,7 +503,7 @@ class QuotaResource extends Resource
                     //             TextEntry::make('rejection_note')->label(trans('dash.rejection_note'))->weight(FontWeight::Bold),
                     //             TextEntry::make('created_at')->label(trans('dash.created_at'))->date()->weight(FontWeight::Bold),
                     //             ViewEntry::make('containers')->label(trans('dash.containers_count'))->view('infolists.components.containers-count'),
-                                    ViewEntry::make('record_details')->view('infolists.components.view-quotas-details'),
+                                    ViewEntry::make('record_details')->hiddenLabel()->view('infolists.components.view-quotas-details'),
                         ]),
                     Section::make(trans('dash.products_info'))
 

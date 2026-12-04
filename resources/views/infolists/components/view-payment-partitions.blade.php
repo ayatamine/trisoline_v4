@@ -1,4 +1,4 @@
-<x-dynamic-component :component="$getEntryWrapperView()" class="overflow-auto">
+<x-dynamic-component :component="$getEntryWrapperView()" :entry="$entry" class="overflow-auto">
 
 
 <div class="w-full">
@@ -19,7 +19,7 @@
         <tbody>
           <tr>
            
-            @foreach ($getRecord()?->payment_partitions as $partition)
+            @foreach (($getRecord()?->payment_partitions ?? []) as $partition)
             @php
                 if($partition['status'] == 'paid') $total_paid+= $partition['amount'];
             @endphp

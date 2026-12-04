@@ -170,9 +170,9 @@ class Order extends Model
             ->withPivot('quantity', 'price')
             ->withTimestamps();
     }
-    public function discussion(): HasOne
+    public function discussion(): \Illuminate\Database\Eloquent\Relations\MorphOne
     {
-        return $this->hasOne(Discussion::class,'discussable_id','id');
+        return $this->morphOne(Discussion::class, 'discussable');
     }
     public function quota(): BelongsTo
     {

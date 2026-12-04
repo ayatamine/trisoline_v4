@@ -68,9 +68,9 @@ class Quota extends Model
             ->withTimestamps()->withPivot(['quantity', 'expected_price']);
     }
     
-    public function discussion(): HasOne
+    public function discussion(): \Illuminate\Database\Eloquent\Relations\MorphOne
     {
-        return $this->hasOne(Discussion::class,'discussable_id','id')->where('discussable_type',Quota::class);
+        return $this->morphOne(Discussion::class, 'discussable');
     }
     public function client(): BelongsTo
     {

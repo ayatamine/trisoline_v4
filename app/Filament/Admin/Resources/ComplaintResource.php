@@ -212,7 +212,7 @@ public static function form(Schema $schema): Schema
                         ])
                         ->id('main-section')
                         ->schema([ 
-                            ViewEntry::make('record_details')->view('infolists.components.view-complaint-details')->columnSpanFull(),
+                            ViewEntry::make('record_details')->hiddenLabel()->view('infolists.components.view-complaint-details')->columnSpanFull(),
                         ]),
         ]);
     }

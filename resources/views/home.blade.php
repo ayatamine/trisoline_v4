@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('content')
     <div>
-        <section class="py-36 md:h-screen h-auto items-center flex relative relative bg-[url('/assets/images/bg/import_export.jpg')] bg-center bg-cover" id="home">
+        <section class="py-36 md:h-screen h-auto items-center flex relative relative bg-center bg-cover" id="home" style="background-image: url('{{ asset('assets/images/bg/import_export.jpg') }}')">
             <div class="absolute inset-0 bg-black opacity-80"></div>
             <div class="container relative">
                 <div class="grid grid-cols-1 mt-12">
@@ -164,7 +164,7 @@
         <!-- End -->
         @endif
         <!-- Start -->
-        <section class="py-12 w-full table relative bg-[url('/shipping.jpg')] bg-center bg-cover">
+        <section class="py-12 w-full table relative bg-center bg-cover" style="background-image: url('{{ asset('shipping.jpg') }}')">
             <div class="absolute inset-0 bg-black opacity-80"></div>
             
             <div class="relative md:grid md:grid-cols-3 gap-4 mx-3">

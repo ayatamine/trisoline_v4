@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class SettingSeeder extends Seeder
 {
@@ -13,7 +12,10 @@ class SettingSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        if (Setting::query()->exists()) {
+            return;
+        }
+
         Setting::create([
             "app_name" => "Trisoline Global Company LTD",
             "app_logo" => "logo.png",

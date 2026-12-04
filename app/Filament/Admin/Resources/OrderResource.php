@@ -602,7 +602,7 @@ public static function form(Schema $schema): Schema
                         ->id('main-section')
                         ->schema([
 
-                            ViewEntry::make('record_details')->view('infolists.components.view-order-details'),
+                            ViewEntry::make('record_details')->hiddenLabel()->view('infolists.components.view-order-details'),
                         ]),
                     // \Filament\Infolists\Components\Section::make(trans('dash.payment_info'))
                     //     ->id('payment_info-section')
@@ -629,7 +629,7 @@ public static function form(Schema $schema): Schema
                             ->id('status-section')
                             ->schema([
                                     
-                                    ViewEntry::make('status')->label(trans('dash.satus'))->view('infolists.components.view-order-status'),
+                                    ViewEntry::make('status')->label(trans('dash.status'))->view('infolists.components.view-order-status'),
 
                         
                             ]),

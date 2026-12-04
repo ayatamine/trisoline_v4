@@ -46,7 +46,7 @@
               @endif
               <td class="border border-slate-300 text-xs text-center p-3">{{ $getRecord()?->created_at }}</td>
               <td class="border border-slate-300 text-xs text-center p-3">
-                  @foreach ($getRecord()?->containers as $container)
+                  @foreach (($getRecord()?->containers ?? []) as $container)
                   <div class="my-2">
                       <strong>{{ trans('dash.' . $container['type']) }} : </strong>
                       <span class="bg-green-500 px-1  rounded text-white" style="font-size:x-small">{{ $container['count'] }}</span>
@@ -100,7 +100,7 @@
       <div class="p-4 border border-slate-300 text-base rounded">
           <strong class="underline ">{{ trans('dash.containers_count') }}:</strong>
           @if($getRecord()?->containers)
-          @foreach ($getRecord()?->containers as $container)
+          @foreach (($getRecord()?->containers ?? []) as $container)
           <div class="my-2 text-base">
               <strong class="underline ">{{ trans('dash.' . $container['type']) }} : </strong>
               <span class="bg-green-500 p-1 rounded text-white">{{ $container['count'] }}</span>
