@@ -1,0 +1,29 @@
+User-agent: *
+Allow: /
+
+# Block admin/private areas
+Disallow: /admin/
+Disallow: /client/
+Disallow: /dashboard/
+Disallow: /login/
+Disallow: /register/
+
+# Block technical directories
+Disallow: /storage/
+Disallow: /vendor/
+Disallow: /node_modules/
+Disallow: /.env
+
+# Block Laravel framework directories
+Disallow: /app/
+Disallow: /bootstrap/
+Disallow: /config/
+Disallow: /database/
+Disallow: /resources/
+Disallow: /routes/
+
+# Crawl-delay for aggressive bots (optional)
+Crawl-delay: 2
+
+# Sitemap location
+Sitemap: https://trisoline.com/sitemap.xml

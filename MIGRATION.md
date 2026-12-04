@@ -1,21 +1,22 @@
-# TRISOLINE GLOBAL v4 migration workspace
+# Migration and validation
 
-This is a migration starter, not a completed or deployable application. The original source remains in ayatamine/trisoline_main_chat (develop). Target: Laravel 12, Filament 4, PHP 8.4, MariaDB 10.11, Tailwind 4.1+.
+The migration started from `ayatamine/trisoline_main_chat` branch `develop` at `126dcfc4f72c6247109c3d3eb901d1f2a0e99810`. The application runs on PHP 8.4, Laravel 12, Filament 4 and Tailwind CSS 4. Installation steps are in [README.md](README.md).
 
-## Start locally
-Run the accompanying bootstrap script from Git Bash, Linux or WSL, using an authenticated GitHub account with access to both repositories. It copies the original tracked source into a separate local directory, excluding known environment and database dump files. Review all tracked files for credentials before publishing. The script does not run migrations or connect to production.
+The source was cloned read-only for this task. Database checks used empty MariaDB databases and generated records. Temporary uploads, generated caches, a standalone quotation PDF, a standalone unreferenced upload, and production integration identifiers were excluded. The source repository and production database were not modified.
 
-## Migration sequence
-1. Install the original locked dependencies in isolation, using composer install --no-scripts.
-2. Upgrade Laravel 10 to 11, then 12, reviewing each framework upgrade guide and dependency constraints.
-3. Audit compatibility of Shield, Apex Charts, FullCalendar, Excel, blog, access management, media library, Dropzone, FilePond, Firebase and Sanctum. Do not silently remove business features.
-4. Use the official Filament v4 upgrade tool (composer require filament/upgrade:"^4.0" -W --dev; vendor/bin/filament-v4). Follow the tool's project-specific output. Update the three pinned Filament core/plugin requirements together.
-5. Migrate custom themes to Tailwind 4; audit published Filament views and JS. Avoid duplicate Alpine startup on Livewire pages. Replace CommonJS Pusher import in Vite code after checking chat initialization.
-6. Retain the admin/client panels, authorization rules, Arabic/English, models, financial calculations, PDF/Excel exports and chat. Make settings lookups safe on empty databases.
-7. Use a sanitized copy of the existing SQL dump in a separate database; disable outgoing mail, push notifications and production integrations. Never commit the SQL dump or .env.
-8. Test Orders filter apply/remove, empty results, selection, pagination and export in both languages. Verify client isolation and financial balances before deployment.
+## Changes verified
 
-Official guide: https://filamentphp.com/docs/4.x/upgrade-guide
+- Resolved and installed the Laravel 12 and Filament 4 dependency set. Updated the resource schemas, actions, plugin integrations and panel assets. Composer validates the manifest and reports that the runtime satisfies the platform requirements. Composer Audit found no security advisories and reported the abandoned transitive package `doctrine/annotations`.
+- A separate empty MariaDB 10.11 database completed the entire migration sequence and settings seed. Historical migrations were corrected for a misspelled schema method, duplicate columns and ENUM values, invalid foreign key index names, and repeated permission table creation.
+- Built the Vite application and Filament theme on Node.js 24.
+- Chromium login and navigation returned the expected admin dashboard, Orders, Quotations, Payments, Shipping, Containers, Roles and Employees lists, as well as the Order detail, Order creation, Role creation and Employee edit screens. The client dashboard, Orders, Quotations, Payments and Shipping lists also loaded.
+- Chromium verified the Orders regression with synthetic records. Applying a date filter hid the older order. Selecting the newer record and removing the date indicator restored both rows, reset selection, and produced no JavaScript exception during the interaction. The Livewire regression test additionally verified moderator scoping.
+- Chromium confirmed the Orders interface renders with Arabic translations and right-to-left direction. The local order PDF request returned HTTP 200, `application/pdf` and the PDF file signature. Exporting a selected order through the Filament bulk action downloaded an XLSX file with the requested filename.
 
-## Preview
-Once the dependency and migration work passes tests, run npm ci && npm run build (after updating the lockfile), then php artisan serve --host=127.0.0.1 --port=8000 against an isolated database. This repository does not provide hosted PHP or MariaDB.
+## Automated suite
+
+The full suite ran under PHP 8.4 with SQLite. 21 tests passed, including the new date-filter test. Five tests failed. The five failures are the legacy Breeze `ProfileTest` cases for `/profile`. The source does not register that route and uses a Filament profile instead. Password-reset screen rendering, reset request and token submission tests passed.
+
+## Outstanding verification
+
+Full order, quotation, payment, shipping, container, permissions and messaging lifecycles still need end-to-end checks with representative synthetic data. No production data snapshot or external integration credentials were used. Production data upgrade behavior, S3 attachments, real-time Pusher delivery, Firebase delivery and all document variations remain unverified. Review the existing PDF route authorization with representative client accounts before deploying.
