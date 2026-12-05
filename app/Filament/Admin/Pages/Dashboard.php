@@ -2,29 +2,25 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Admin\Resources\OrderResource\Widgets\AdminOrdersChart;
-use App\Filament\Admin\Widgets\AdminStateOverview;
-use App\Filament\Widgets;
-use Filament\Facades\Filament;
 use Filament\Pages\Dashboard as BasePage;
 
 class Dashboard extends BasePage
 {
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home';
 
-    protected string $view = 'filament.admin.pages.dashboard';
-    public function getColumns(): int|array
+    protected function getHeaderActions(): array
     {
         return [
-            'md' => 4,
-            'xl' => 5,
+            \Filament\Actions\Action::make('createOrder')
+                ->label(trans('dash.place_new_order'))
+                ->icon('heroicon-o-plus')
+                ->url(\App\Filament\Admin\Resources\OrderResource::getUrl('create'))
+                ->visible(fn (): bool => \App\Filament\Admin\Resources\OrderResource::canCreate()),
         ];
     }
-    // public function getWidgets(): array
-    // {
-    //     return [
-    //       AdminStateOverview::class ,
-    //       AdminOrdersChart::class  
-    //     ];
-    // }
+
+    public function getColumns(): int | array
+    {
+        return ['default' => 1, 'xl' => 2];
+    }
 }

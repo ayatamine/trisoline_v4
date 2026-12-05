@@ -121,7 +121,7 @@ if(!function_exists('order_status_date'))
                    
 
                     foreach($recipients as $recipient){
-                            if($recipient->hasRole('super-admin')) Mail::to(Setting::first()->contact_email)->send( new ApprovedOrderEmail($order));
+                            if($recipient->hasAnyRole(['super-admin', 'super_admin'])) Mail::to(Setting::first()->contact_email)->send( new ApprovedOrderEmail($order));
                             if($recipient->hasRole('order_manager')) Mail::to($recipient->email)->send( new ApprovedOrderEmail($order));
 
                             $recipient->notify(
@@ -185,7 +185,7 @@ if(!function_exists('order_status_date'))
                                     $recipients = User::role(['super-admin', 'order_manager'])->get();
                                     
                                     foreach($recipients as $recipient){
-                                        if($recipient->hasRole('super-admin')) Mail::to(Setting::first()->contact_email)->send( new RejectedOrderEmail($order));
+                                        if($recipient->hasAnyRole(['super-admin', 'super_admin'])) Mail::to(Setting::first()->contact_email)->send( new RejectedOrderEmail($order));
                                         if($recipient->hasRole('order_manager')) Mail::to($recipient->email)->send( new RejectedOrderEmail($order));
 
                                         $recipient->notify( new RejectedOrderNotification($order));

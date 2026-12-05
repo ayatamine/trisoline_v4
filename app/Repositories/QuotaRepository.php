@@ -324,7 +324,7 @@ class QuotaRepository extends BaseRepository
                 $recipients = User::role(['super-admin', 'order_manager'])->get();
 
                 foreach($recipients as $recipient){
-                    if($recipient->hasRole('super-admin')) Mail::to(Setting::first()->contact_email)->send( new ApprovedQuotationEmail($quota));
+                    if($recipient->hasAnyRole(['super-admin', 'super_admin'])) Mail::to(Setting::first()->contact_email)->send( new ApprovedQuotationEmail($quota));
                     if($recipient->hasRole('order_manager')) Mail::to($recipient->email)->send( new ApprovedQuotationEmail($quota));
                    
                     $recipient->notify(
@@ -353,7 +353,7 @@ class QuotaRepository extends BaseRepository
                 $recipients = User::role(['super-admin', 'order_manager'])->get();
 
                 foreach($recipients as $recipient){
-                    if($recipient->hasRole('super-admin')) Mail::to(Setting::first()->contact_email)->send( new RejectedQuotationEmail($quota));
+                    if($recipient->hasAnyRole(['super-admin', 'super_admin'])) Mail::to(Setting::first()->contact_email)->send( new RejectedQuotationEmail($quota));
                     if($recipient->hasRole('order_manager')) Mail::to($recipient->email)->send( new RejectedQuotationEmail($quota));
                     
                     $recipient->notify(

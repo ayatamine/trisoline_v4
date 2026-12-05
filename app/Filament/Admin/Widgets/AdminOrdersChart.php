@@ -15,6 +15,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AdminOrdersChart extends ApexChartWidget
 {
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('view_any_order') ?? false;
+    }
+
     use HasFiltersForm {
         updatedFilters as private resetCachedFilters;
     }
@@ -31,18 +36,14 @@ class AdminOrdersChart extends ApexChartWidget
      * @var string
      */
     protected static ?string $chartId = 'AminOrdersChart';
-    protected ?string $pollingInterval = '15s';
+    protected ?string $pollingInterval = '60s';
     protected function getHeading(): ?string
     {
         return trans('dash.AminOrdersChart');
     }
     protected static ?int $sort = 5;
     
-    protected int | string | array $columnSpan = [
-        // 'default'=>'full',
-        'md' => 2,
-        'xl' => 1,
-    ];
+    protected int | string | array $columnSpan = 1;
 
     /**
      * Widget Title
@@ -85,7 +86,7 @@ class AdminOrdersChart extends ApexChartWidget
         ->query(  
             Order::query()
             ->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })
             ->status('completed')
@@ -100,7 +101,7 @@ class AdminOrdersChart extends ApexChartWidget
         ->query(  
             Order::query()
             ->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })
             ->status('approved')
@@ -116,7 +117,7 @@ class AdminOrdersChart extends ApexChartWidget
         ->query(  
             Order::query()
             ->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })
             ->status('pending')

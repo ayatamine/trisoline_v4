@@ -23,6 +23,10 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        \Illuminate\Support\Facades\Gate::before(function ($user) {
+            return $user->is_admin && $user->hasAnyRole(['super-admin', 'super_admin'])
+                ? true
+                : null;
+        });
     }
 }

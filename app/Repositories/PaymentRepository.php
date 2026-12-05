@@ -146,7 +146,7 @@ class PaymentRepository extends BaseRepository
             $recipients = User::role(['super-admin', 'order_manager'])->get();
 
             foreach($recipients as $recipient){
-                if($recipient->hasRole('super-admin')) Mail::to(Setting::first()->contact_email)->send( new NewPaymentEmail($payment));
+                if($recipient->hasAnyRole(['super-admin', 'super_admin'])) Mail::to(Setting::first()->contact_email)->send( new NewPaymentEmail($payment));
                 if($recipient->hasRole('order_manager')) Mail::to($recipient->email)->send( new NewPaymentEmail($payment));
                 
                 

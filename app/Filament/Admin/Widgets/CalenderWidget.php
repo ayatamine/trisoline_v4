@@ -19,7 +19,7 @@ class CalenderWidget extends FullCalendarWidget
 {
     protected ?string $pollingInterval = '15s';
     protected static ?string $chartId = 'Events';
-    protected int | string | array $columnSpan = 2;
+    protected int | string | array $columnSpan = 'full';
     protected static ?string $maxHeight = '300px';
     protected static ?int $sort = 8;
     public Model | string | null $model = Event::class;

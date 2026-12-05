@@ -49,8 +49,6 @@ class Kernel extends HttpKernel
         ValidatePostSize::class,
         TrimStrings::class,
         ConvertEmptyStringsToNull::class,
-        Admin::class, 
-        Client::class, 
         SanitizeLocale::class,
         // \App\Http\Middleware\RedirectLoginToClientLogin::class,
         

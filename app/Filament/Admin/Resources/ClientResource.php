@@ -139,7 +139,7 @@ public static function getPluralModelLabel():string
             ->modifyQueryUsing(function (Builder $query) {
                 $user = Filament::auth()->user();
                 
-                if (!$user || $user->hasRole('super-admin')) {
+                if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
                     return $query;
                 }
                 

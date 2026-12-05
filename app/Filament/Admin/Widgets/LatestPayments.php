@@ -17,13 +17,14 @@ use App\Filament\Admin\Resources\PaymentResource;
 
 class LatestPayments extends BaseWidget
 {
-    protected ?string $pollingInterval = '15s';
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('view_any_payment') ?? false;
+    }
+
+    protected ?string $pollingInterval = '60s';
     protected static ?int $sort = 7;
-    protected int | string | array $columnSpan = [
-        // 'default'=>'full',
-        'md' => 2,
-        'xl' => 1,
-    ];
+    protected int | string | array $columnSpan = 1;
     protected function getTitle(): ?string
     {
         return trans('dash.latest_payments');
@@ -38,7 +39,7 @@ class LatestPayments extends BaseWidget
         $user = auth()->user();
         return $table
             ->query(PaymentResource::getEloquentQuery()->whereHas('client',function (Builder $query) use ($user) {
-                return $query->where('moderated_by', $user->id);
+                return $query->when(! $user->hasAnyRole(['super-admin', 'super_admin']), fn (Builder $query) => $query->where('moderated_by', $user->id));
             }))
             ->defaultPaginationPageOption(5)
             ->defaultSort('created_at', 'desc')
@@ -89,7 +90,7 @@ class LatestPayments extends BaseWidget
             ])
             ->recordActions([
                 Action::make('open')->label(trans('dash.view'))
-                    ->url(fn (Payment $record): string => PaymentResource::getUrl('edit', ['record' => $record])),
+                    ->url(fn (Payment $record): string => PaymentResource::getUrl('view', ['record' => $record])),
             ]);
     }
 }

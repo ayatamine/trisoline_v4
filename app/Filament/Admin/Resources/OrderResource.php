@@ -81,12 +81,12 @@ class OrderResource extends Resource
     {
         $user = Filament::auth()->user();
                 
-        if (!$user || $user->hasRole('super-admin')) {
+        if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
             return self::getModel()::count();
         }
                 
         return self::getModel()::whereHas('client',function (Builder $query) use ($user) {
-            if(auth()->user()->hasRole('super-admin')) return $query;
+            if(auth()->user()->hasAnyRole(['super-admin', 'super_admin'])) return $query;
             return $query->where('moderated_by', $user->id);
         })->count();    
     }
@@ -340,7 +340,7 @@ public static function form(Schema $schema): Schema
             ->modifyQueryUsing(function (Builder $query) {
                 $user = Filament::auth()->user();
                 
-                if (!$user || $user->hasRole('super-admin')) {
+                if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
                     return $query;
                 }
                 

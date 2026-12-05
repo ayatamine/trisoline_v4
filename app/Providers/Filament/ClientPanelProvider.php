@@ -84,7 +84,7 @@ class ClientPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->viteTheme(['resources/css/app.css','resources/css/filament/client/theme.css'])
+            ->viteTheme('resources/css/filament/client/theme.css')
             ->plugins([
                 FilamentApexChartsPlugin::make(),
             ])

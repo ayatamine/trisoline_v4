@@ -16,7 +16,7 @@ use Filament\Panel;
 use Filament\Widgets;
 use App\Models\Setting;
 use Filament\PanelProvider;
-use Filament\Pages\Dashboard;
+use App\Filament\Admin\Pages\Dashboard;
 use Firefly\FilamentBlog\Blog;
 use Filament\Navigation\MenuItem;
 use Filament\Support\Colors\Color;
@@ -140,7 +140,7 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
             ])
             ->default()
-            ->viteTheme(['resources/css/app.css','resources/css/filament/client/theme.css'])
+            ->viteTheme('resources/css/filament/client/theme.css')
             ->plugins([
                 // FilamentAccessManagementPanel::make(),
                 FilamentShieldPlugin::make(),

@@ -13,6 +13,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ContainerChart extends ApexChartWidget
 {
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('view_any_shipping') ?? false;
+    }
+
     use HasFiltersForm {
         updatedFilters as private resetCachedFilters;
     }
@@ -29,12 +34,8 @@ class ContainerChart extends ApexChartWidget
      * @var string
      */
     protected static ?string $chartId = 'containerChart';
-    protected ?string $pollingInterval = '15s';
-    protected int | string | array $columnSpan = [
-        // 'default'=>'full',
-        'md' => 2,
-        'xl' => 1,
-    ];
+    protected ?string $pollingInterval = '60s';
+    protected int | string | array $columnSpan = 1;
     /**
      * Widget Title
      *
@@ -75,11 +76,11 @@ class ContainerChart extends ApexChartWidget
         // )
         // ->perMonth();
         $pending_containers = Order::whereIn('status', [ "pending"])->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })->whereBetween('created_at',[$dateStart,$dateEnd])->pluck('containers');
         $approved_containers = Order::whereIn('status', [ "approved","inspected"])->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })->whereBetween('created_at',[$dateStart,$dateEnd])->pluck('containers');
 

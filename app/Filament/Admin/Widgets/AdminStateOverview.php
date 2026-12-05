@@ -15,6 +15,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AdminStateOverview extends BaseWidget
 {
+    protected static ?int $sort = 0;
+
+    protected function getColumns(): int | array | null
+    {
+        return ['default' => 1, 'sm' => 2, 'xl' => 4];
+    }
+
     protected ?string $pollingInterval = '60s';
 
 
@@ -23,16 +30,16 @@ class AdminStateOverview extends BaseWidget
         $user = auth()->user();
 
         // $orders_count = Order::whereStatus('approved')->count();
-        $orders_count = Cache::remember('orders_count', 10 * 60, function ()  use ($user) {
+        $orders_count = Cache::remember('dashboard:orders_count:' . $user->id, 10 * 60, function ()  use ($user) {
             return Order::whereStatus('approved')->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })->count();
         });
-        $orders_array = Cache::remember('orders_array', 10 * 60, function ()  use ($user)  {
+        $orders_array = Cache::remember('dashboard:orders_array:' . $user->id, 10 * 60, function ()  use ($user)  {
             return Order::whereBetween('created_at', [now()->subDays(30),now()])
              ->whereHas('client',function (Builder $query) use ($user) {
-                 if($user->hasRole('super-admin')) return $query;
+                 if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })
             ->orderBy('created_at')
@@ -41,16 +48,16 @@ class AdminStateOverview extends BaseWidget
                 return Carbon::parse($val->created_at)->format('d');
             });
         });
-        $quota_count = Cache::remember('quota_count', 10 * 60, function ()  use ($user) {
+        $quota_count = Cache::remember('dashboard:quota_count:' . $user->id, 10 * 60, function ()  use ($user) {
             return Quota::whereIn('status',['pending','processing'])->whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })->count();
         });
-        $quota_array = Cache::remember('quota_array', 10 * 60, function ()  use ($user)  {
+        $quota_array = Cache::remember('dashboard:quota_array:' . $user->id, 10 * 60, function ()  use ($user)  {
             return Quota::whereBetween('created_at', [now()->subDays(30),now()])
              ->whereHas('client',function (Builder $query) use ($user) {
-                 if($user->hasRole('super-admin')) return $query;
+                 if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })
             ->orderBy('created_at')
@@ -69,10 +76,10 @@ class AdminStateOverview extends BaseWidget
         foreach ($quota_array as $key => $value) {
             array_push($quotas_chart,count($value));
         }
-        $shippings = Cache::remember('shippings_count', 10 * 60, function () use ($user){
+        $shippings = Cache::remember('dashboard:shippings_count:' . $user->id, 10 * 60, function () use ($user){
             return Shipping::whereHas('order',function (Builder $query) use ($user) {
                     return $query->whereHas('client',function (Builder $query) use ($user) {
-                        if($user->hasRole('super-admin')) return $query;
+                        if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                         return $query->where('moderated_by', $user->id);
                     });
                 })->withCount('containers')->get();
@@ -94,16 +101,10 @@ class AdminStateOverview extends BaseWidget
 
 
         return [
-            Stat::make(trans('dash.total_clients'),$user->hasRole('super-admin')  ? Client::count() :  Client::where('moderated_by', $user->id)->count())
-            // ->description('10k increase')
-            ->color('success')
-            ->descriptionIcon('heroicon-m-arrow-trending-up')
-            ->extraAttributes([
-                'class' => 'cursor-pointer',
-                'wire:click' => "\$dispatch('setStatusFilter', { filter: 'processed' })",
-            ]),
+            Stat::make(trans('dash.total_clients'),$user->hasAnyRole(['super-admin', 'super_admin'])  ? Client::count() :  Client::where('moderated_by', $user->id)->count())
+            ->color('success'),
             Stat::make(trans('dash.total_quotations'), Quota::whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })->count())
             ->description(trans('dash.under_processing').$quota_count." ".trans_choice('dash.quota',$quota_count))
@@ -111,7 +112,7 @@ class AdminStateOverview extends BaseWidget
             ->url(route('filament.admin.resources.quotas.index'))
             ->color('info'),
             Stat::make(trans('dash.total_orders'), Order::whereHas('client',function (Builder $query) use ($user) {
-                if($user->hasRole('super-admin')) return $query;
+                if($user->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             })->count())
             ->description(trans('dash.under_processing').$orders_count." ".trans_choice('dash.order',$orders_count))

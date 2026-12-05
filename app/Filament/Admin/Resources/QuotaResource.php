@@ -81,7 +81,7 @@ class QuotaResource extends Resource
     {
         $user = Filament::auth()->user();
                 
-        if (!$user || $user->hasRole('super-admin')) {
+        if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
             return self::getModel()::count();
         }
         
@@ -320,7 +320,7 @@ public static function form(Schema $schema): Schema
             ->modifyQueryUsing(function (Builder $query) {
                 $user = Filament::auth()->user();
                 
-                if (!$user || $user->hasRole('super-admin')) {
+                if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
                     return $query;
                 }
                 

@@ -42,12 +42,12 @@ class ViewOrder extends ViewRecord
         return [
             EditAction::make()
             ->color('info')
-            ->visible(fn(Order $order)=>auth()->user()->can('update_order') || auth()->user()->hasRole('super-admin'))            ,
+            ->visible(fn(Order $order)=>auth()->user()->can('update_order') || auth()->user()->hasAnyRole(['super-admin', 'super_admin']))            ,
             Action::make('delete')
                             ->label(trans('dash.delete'))
                             ->color('danger')
                             ->requiresConfirmation()
-                            ->visible(fn(Order $order)=> auth()->user()->hasRole('order_manager') || auth()->user()->hasRole('super-admin') || (!in_array($order->status,['inspected','completed'])))
+                            ->visible(fn(Order $order)=> auth()->user()->hasRole('order_manager') || auth()->user()->hasAnyRole(['super-admin', 'super_admin']) || (!in_array($order->status,['inspected','completed'])))
                             ->action(function (array $data,Order $record): void {
                                 try
                                 {
@@ -111,7 +111,7 @@ class ViewOrder extends ViewRecord
             })
             ,
             Action::make('updateStatus')
-                ->visible(auth()->user()->hasRole('order_manager')  || auth()->user()->hasRole('super-admin') || auth()->user()->can('update_status_order'))
+                ->visible(auth()->user()->hasRole('order_manager')  || auth()->user()->hasAnyRole(['super-admin', 'super_admin']) || auth()->user()->can('update_status_order'))
                 ->label(trans('dash.updateStatus'))
                 ->schema([
                     Select::make('status')

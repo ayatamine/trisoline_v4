@@ -68,13 +68,13 @@ class ShippingResource extends Resource
     {
         $user = Filament::auth()->user();
                 
-        if (!$user || $user->hasRole('super-admin')) {
+        if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
             return Shipping::count();
         }
         
         return Shipping::whereHas('order',function (Builder $query) use ($user) {
             return $query->whereHas('client',function (Builder $query) use ($user) {
-                if(auth()->user()->hasRole('super-admin')) return $query;
+                if(auth()->user()->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                 return $query->where('moderated_by', $user->id);
             });
         })->count();
@@ -106,7 +106,7 @@ public static function form(Schema $schema): Schema
                 ->schema([
                     Select::make( 'user_id')->label(trans_choice('dash.client',1))
                     ->options(User::with('user')->whereHas('client',function($query){
-                        if(auth()->user()->hasRole('super-admin')) return $query;
+                        if(auth()->user()->hasAnyRole(['super-admin', 'super_admin'])) return $query;
                         return $query->whereModeratedBy(auth()->user()->id);
                 })->pluck('name','id'))
                     ->searchable()
@@ -249,7 +249,7 @@ public static function form(Schema $schema): Schema
             ->modifyQueryUsing(function (Builder $query) {
                 $user = Filament::auth()->user();
                 
-                if (!$user || $user->hasRole('super-admin')) {
+                if (!$user || $user->hasAnyRole(['super-admin', 'super_admin'])) {
                     return $query;
                 }
                 
