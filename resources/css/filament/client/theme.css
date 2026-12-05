@@ -11,8 +11,6 @@
     max-width: 80% !important;
     width: 80% !important; 
   }
-  .fi-sidebar-nav {@apply border dark:border-0 bg-white shadow-md}
-  .dark .fi-sidebar-nav {@apply bg-gray-900}
   .w-75{width: 75% !important;}
 
 .bg-green-500{
@@ -88,9 +86,6 @@
     }
     .xl\:table{
         display: table !important;
-    }
-    .fi-sidebar{
-        max-width: 18% !important;
     }
 }
 @media (max-width: 768px) {
