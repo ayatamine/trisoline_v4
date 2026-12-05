@@ -62,9 +62,11 @@ public static function getPluralModelLabel():string
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
                     Section::make()
-                    ->columns(2)
+                    ->columnSpanFull()
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Select::make('moderated_by')->label(trans('dash.moderated_by'))
                                         ->options(User::whereDoesntHave('client')->whereDoesntHave('roles', function($query) {

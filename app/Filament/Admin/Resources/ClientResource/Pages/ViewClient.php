@@ -6,7 +6,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 use App\Filament\Admin\Resources\ClientResource;
-use App\Filament\Admin\Resources\ClientResource\Widgets\StatementOverview;
 use App\Filament\Admin\Resources\ClientResource\RelationManagers\ProductsRelationManager;
 
 class ViewClient extends ViewRecord
@@ -36,13 +35,4 @@ class ViewClient extends ViewRecord
         return $data;
         
     }
-    protected function getHeaderWidgets(): array
-    {
-        return [
-            StatementOverview::make([
-                'record' => $this->record,
-            ])
-        ];
-    }
 }
-

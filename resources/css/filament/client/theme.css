@@ -7,11 +7,7 @@
 @source '../../../../vendor/bezhansalleh/filament-shield/resources/views';
 @source '../../../../vendor/firefly/filament-blog/resources/views';
 @source '../../../../vendor/saade/filament-fullcalendar/resources/views';
-.fi-main.max-w-7xl{
-    max-width: 80% !important;
-    width: 80% !important; 
-  }
-  .w-75{width: 75% !important;}
+.w-75{width: 75% !important;}
 
 .bg-green-500{
     background-color: rgb(32, 155, 32);
@@ -95,10 +91,6 @@
     }
 }
 
-.fi-main.max-w-7xl {
-    max-width: 100% !important;
-    width: 100% !important;
-}
 @media (min-width: 1268px) and (max-width:2400px) {
     .order-flex{
         display: block !important;

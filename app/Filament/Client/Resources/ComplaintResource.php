@@ -69,6 +69,7 @@ class ComplaintResource extends Resource
         // 'resolved_by',
         // 'user_id',
         return $schema
+            ->columns(1)
             ->components([
                 Section::make()
                     ->schema([
@@ -215,6 +216,7 @@ class ComplaintResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
                     Section::make(trans('dash.complaint_info'))
                         ->columns(3)

@@ -89,6 +89,7 @@ class QuotaResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
         ->components([
             Section::make(trans('dash.quota_info'))
             ->label(trans('dash.quota_info')) 
@@ -363,6 +364,7 @@ class QuotaResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
                     Section::make(trans('dash.quota_info'))
                         ->headerActions([
