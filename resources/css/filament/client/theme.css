@@ -1,4 +1,5 @@
-@import "@dasundev/livewire-dropzone-styles";
+@layer theme, base, components, utilities;
+@import "@dasundev/livewire-dropzone-styles" layer(base);
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
 @source '../../../../app/Filament';
